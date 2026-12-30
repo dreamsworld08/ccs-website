@@ -17,6 +17,8 @@ const poster = home.hero_poster ? withBase(home.hero_poster) : '';
 // A video plays clean (no text, no tint); a picture-only hero carries the text on a dark tint. The admin can force the
 // text on or off (Home Page > Hero > "Text on the hero"); see src/lib/hero.ts. The text is always saved in the admin.
 const showText = heroShowsText(home.hero_text, hasVideo);
+// A picture on its own is usually a poster with details up to its edges: show all of it, with the search bar below it.
+const posterOnly = Boolean(poster) && !hasVideo && !showText;
 const btn2 = safeHref(home.hero_btn2_link, withBase('/courses'));
 const placeholder = home.hero_search_placeholder || 'Search resources, updates and results';
 ---
@@ -24,7 +26,8 @@ const placeholder = home.hero_search_placeholder || 'Search resources, updates a
 <!--
   Layout: without text the video (or poster) fills a 16:9 panel with nothing on top of it (no text, no tint);
   with text the panel is taller and the text sits on a dark tint. The search bar is centred on the panel's bottom
-  edge (half over the media, half over the page); the stat tiles follow.
+  edge (half over the media, half over the page); the stat tiles follow. A picture without text is shown whole, with
+  the search bar below it instead, so nothing on the poster is covered.
   Without text the headline is kept as a visually hidden <h1> for search engines and screen readers.
   The outer section is not clipped, so the search bar and its dropdown can overlap the panel's edge.
 -->
@@ -45,7 +48,9 @@ const placeholder = home.hero_search_placeholder || 'Search resources, updates a
         // No min-height here: with an aspect ratio it would widen the panel past a narrow phone's screen.
         showText
           ? 'min-h-[560px] md:min-h-[680px]'
-          : 'aspect-video w-full max-h-[max(calc(100svh-6rem),50vw)]',
+          : posterOnly
+            ? 'aspect-video w-full'
+            : 'aspect-video w-full max-h-[max(calc(100svh-6rem),50vw)]',
       ]}
     >
       <div class="absolute inset-0 [container-type:size]" data-hero-media>
@@ -129,7 +134,12 @@ const placeholder = home.hero_search_placeholder || 'Search resources, updates a
       )}
     </div>
 
-    <div class="absolute inset-x-0 bottom-0 translate-y-1/2 px-4 md:px-10">
+    <div
+      class:list={[
+        'px-4 md:px-10',
+        posterOnly ? 'relative mt-3 md:mt-4' : 'absolute inset-x-0 bottom-0 translate-y-1/2',
+      ]}
+    >
       <HeroSearch
         client:idle
         searchUrl={withBase('/search/')}
@@ -140,7 +150,12 @@ const placeholder = home.hero_search_placeholder || 'Search resources, updates a
   </div>
 
   {home.stats.length > 0 && (
-    <dl class="mt-12 grid grid-cols-2 gap-2 md:mt-16 md:grid-cols-4 md:gap-3">
+    <dl
+      class:list={[
+        'grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3',
+        posterOnly ? 'mt-3 md:mt-4' : 'mt-12 md:mt-16',
+      ]}
+    >
       {home.stats.slice(0, 4).map((s, i) => (
         <div
           class:list={[
